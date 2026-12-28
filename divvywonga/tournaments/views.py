@@ -16,7 +16,13 @@ from .forms import (
     TournamentCreateForm,
     TournamentInviteForm,
 )
-from .models import Match, Prediction, Tournament, TournamentParticipation, TournamentSource
+from .models import (
+    Match,
+    Prediction,
+    Tournament,
+    TournamentParticipation,
+    TournamentSource,
+)
 from .services import settle_match
 
 logger = logging.getLogger(__name__)

@@ -1,14 +1,15 @@
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views import View
+
 from users.forms import (
-    UserRegisterForm,
     GroupCreateForm,
     GroupInviteForm,
+    UserRegisterForm,
 )
 from users.models import Group, Membership
 

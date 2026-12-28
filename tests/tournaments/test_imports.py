@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.utils import timezone as dj_timezone
 
 from tournaments.imports import MatchDraft, apply_drafts, fills_tbd
-from tournaments.models import Match, TBD_TEAM, Tournament
+from tournaments.models import TBD_TEAM, Match, Tournament
 from users.models import Group
 
 KICKOFF = datetime(2026, 6, 1, 18, 0, tzinfo=timezone.utc)

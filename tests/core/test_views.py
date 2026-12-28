@@ -1,7 +1,9 @@
-from django.test import TestCase, Client
-from django.contrib.auth.models import User
-from django.urls import reverse
 from unittest.mock import patch
+
+from django.contrib.auth.models import User
+from django.test import Client, TestCase
+from django.urls import reverse
+
 from users.models import Group, Membership
 
 
