@@ -16,10 +16,7 @@ __pycache__/
 .pytest_cache/
 .coverage
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
 .agents/
 skills-lock.json
 

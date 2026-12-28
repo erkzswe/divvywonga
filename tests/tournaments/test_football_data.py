@@ -202,6 +202,35 @@ class ClientTests(SimpleTestCase):
         self.assertEqual(result.season, 2022)
         self.assertFalse(result.truncated)
 
+    @override_settings(FOOTBALL_DATA_MATCHES_LIMIT=5)
+    def test_fetch_matches_limit_comes_from_setting(self):
+        requests = []
+        with api_patch(serve_fixtures(requests)):
+            fetch_matches(2000)
+        self.assertEqual(requests[0].url.params["limit"], "5")
+
+    @override_settings(FOOTBALL_DATA_BASE_URL="http://localhost:9000/v4")
+    def test_requests_go_to_configured_base_url(self):
+        requests = []
+        with api_patch(serve_fixtures(requests)):
+            list_competitions()
+        self.assertEqual(str(requests[0].url), "http://localhost:9000/v4/competitions")
+
+    @override_settings(FOOTBALL_DATA_TIMEOUT=2.5)
+    def test_timeout_comes_from_setting(self):
+        requests = []
+        with api_patch(serve_fixtures(requests)):
+            list_competitions()
+        self.assertEqual(requests[0].extensions["timeout"]["read"], 2.5)
+
+    @override_settings(FOOTBALL_DATA_COMPETITIONS_CACHE_TTL=0)
+    def test_cache_ttl_comes_from_setting(self):
+        requests = []
+        with api_patch(serve_fixtures(requests)):
+            list_competitions()
+            list_competitions()
+        self.assertEqual(len(requests), 2)
+
     def test_fetch_matches_passes_season(self):
         requests = []
         with api_patch(serve_fixtures(requests)):

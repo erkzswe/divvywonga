@@ -16,11 +16,7 @@ from .models import TBD_TEAM
 
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://api.football-data.org/v4"
-REQUEST_TIMEOUT = 10.0
-MATCHES_LIMIT = 500
 COMPETITIONS_CACHE_KEY = "football_data_competitions"
-COMPETITIONS_CACHE_TTL = 24 * 60 * 60
 
 FINISHED_STATUSES = {"FINISHED", "AWARDED"}
 CANCELLED_STATUS = "CANCELLED"
@@ -75,8 +71,8 @@ def is_configured():
 
 def _client():
     return httpx.Client(
-        base_url=BASE_URL,
-        timeout=REQUEST_TIMEOUT,
+        base_url=settings.FOOTBALL_DATA_BASE_URL,
+        timeout=settings.FOOTBALL_DATA_TIMEOUT,
         headers={"X-Auth-Token": settings.FOOTBALL_DATA_API_KEY},
     )
 
@@ -130,7 +126,11 @@ def list_competitions():
     competitions = cache.get(COMPETITIONS_CACHE_KEY)
     if competitions is None:
         competitions = _get_json("/competitions").get("competitions") or []
-        cache.set(COMPETITIONS_CACHE_KEY, competitions, COMPETITIONS_CACHE_TTL)
+        cache.set(
+            COMPETITIONS_CACHE_KEY,
+            competitions,
+            settings.FOOTBALL_DATA_COMPETITIONS_CACHE_TTL,
+        )
     return competitions
 
 
@@ -142,7 +142,7 @@ def competition_label(competition):
 
 def fetch_matches(competition_id, season=None):
     """All matches of a competition; the current season unless one is given."""
-    params = {"limit": MATCHES_LIMIT}
+    params = {"limit": settings.FOOTBALL_DATA_MATCHES_LIMIT}
     if season:
         params["season"] = season
     payload = _get_json(f"/competitions/{int(competition_id)}/matches", params=params)

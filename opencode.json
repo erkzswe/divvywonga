@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      "*/.config/divvywonga/*": "deny"
+    },
+    "external_directory": {
+      "~/.config/divvywonga": "deny",
+      "~/.config/divvywonga/**": "deny"
+    },
+    "bash": {
+      "docker compose config*": "deny",
+      "docker inspect*": "deny",
+      "env*": "deny",
+      "printenv*": "deny"
+    }
+  }
+}

@@ -10,8 +10,15 @@ services:
     ports:
       - 8000:8000
     environment:
-      - DEBUG=True
+      - DEBUG=${DEBUG:-True}
+      - SECRET_KEY=${SECRET_KEY:-}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
+      - DATABASE_PATH=${DATABASE_PATH:-}
       - FOOTBALL_DATA_API_KEY=${FOOTBALL_DATA_API_KEY:-}
+      - FOOTBALL_DATA_BASE_URL=${FOOTBALL_DATA_BASE_URL:-}
+      - FOOTBALL_DATA_TIMEOUT=${FOOTBALL_DATA_TIMEOUT:-}
+      - FOOTBALL_DATA_MATCHES_LIMIT=${FOOTBALL_DATA_MATCHES_LIMIT:-}
+      - FOOTBALL_DATA_COMPETITIONS_CACHE_TTL=${FOOTBALL_DATA_COMPETITIONS_CACHE_TTL:-}
     volumes:
       - ./divvywonga:/app/divvywonga
       - db_data:/app/data
