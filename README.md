@@ -11,14 +11,15 @@ A Django-based group trounament betting application.
 ## Quick Start
 
 ```bash
-# Start the application
+# Start the application (migrations and the local dev user are applied automatically)
 docker compose up --build
-
-# Run migrations
-docker compose exec api uv run python divvywonga/manage.py migrate
 
 # Access at http://localhost:8000
 ```
+
+Local development only: Compose sets `DEBUG=True`, and the entrypoint seeds a superuser with
+username `test`, password `test`, and email `test@test.com` if the user does not already exist.
+`DEBUG` defaults to `False` outside Compose, which disables the seed.
 
 ## Development
 
@@ -76,5 +77,4 @@ The SQLite database is stored in a Docker volume for persistence. To reset:
 ```bash
 docker compose down -v
 docker compose up --build
-docker compose exec api uv run python divvywonga/manage.py migrate
 ```

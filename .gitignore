@@ -283,3 +283,7 @@ pyrightconfig.json
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/python,visualstudiocode,django
+
+### AI coding agent tooling ###
+.agents/
+skills-lock.json

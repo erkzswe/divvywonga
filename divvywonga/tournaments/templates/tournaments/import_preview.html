@@ -1,0 +1,93 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'group_detail' group.id %}">{{ group.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:group_tournaments' group.id %}">Tournaments</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:tournament_detail' group.id tournament.id %}">{{ tournament.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'tournaments:match_list' group.id tournament.id %}">Matches</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Import</li>
+        </ol>
+    </nav>
+
+    <div class="mb-4">
+        <h1 class="display-5 mb-1">
+            <i class="bi bi-cloud-download text-primary me-2"></i>Import Matches
+        </h1>
+        <p class="text-muted mb-0">{{ competition_label }} &middot; current season</p>
+    </div>
+
+    {% for note in notes %}
+    <div class="alert alert-warning py-2">{{ note }}</div>
+    {% endfor %}
+    {% if truncated %}
+    <div class="alert alert-warning py-2">football-data.org returned only {{ rows|length }} of {{ total }} matches. The rest can't be imported here &mdash; add any missing fixtures with Add Match.</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'tournaments:import_confirm' group.id tournament.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="competition" value="{{ competition.id }}">
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ rows|length }} match{{ rows|length|pluralize }}</h5>
+                <span class="text-muted small">{{ importable_count }} to import</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th></th>
+                            <th>Match</th>
+                            <th>Kickoff</th>
+                            <th>Round</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr{% if row.locked %} class="text-muted"{% endif %}>
+                            <td class="text-center">
+                                {% if row.locked %}
+                                <input type="checkbox" class="form-check-input" disabled>
+                                {% else %}
+                                <input type="checkbox" class="form-check-input" name="selected" value="{{ row.draft.external_id }}" checked>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ row.draft.home_team }}</strong> vs <strong>{{ row.draft.away_team }}</strong>
+                                {% if row.existing %}
+                                    {% if row.will_fill %}
+                                    <span class="badge bg-info ms-2">Updates TBD slot</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary ms-2">Imported</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% if row.draft.note %}<div class="small text-warning">{{ row.draft.note }}</div>{% endif %}
+                            </td>
+                            <td>{{ row.draft.kickoff|date:"F d, Y H:i" }}</td>
+                            <td>{{ row.label }}</td>
+                            <td><span class="badge {{ row.badge_class }}">{{ row.status_label }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No matches found for this competition.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'tournaments:match_list' group.id tournament.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary" {% if importable_count == 0 %}disabled{% endif %}>
+                <i class="bi bi-cloud-download me-1"></i>Import selected
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

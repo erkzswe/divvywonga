@@ -9,8 +9,9 @@ services:
           path: ./pyproject.toml
     ports:
       - 8000:8000
-    command: |
-      uv run /app/divvywonga/manage.py runserver 0.0.0.0:8000
+    environment:
+      - DEBUG=True
+      - FOOTBALL_DATA_API_KEY=${FOOTBALL_DATA_API_KEY:-}
     volumes:
       - ./divvywonga:/app/divvywonga
       - db_data:/app/data

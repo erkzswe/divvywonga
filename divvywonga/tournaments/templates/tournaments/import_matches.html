@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Import Matches</h4>
+                    <p class="mb-0 small">Pull matches from football-data.org into {{ tournament.name }} in {{ group.name }}</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'tournaments:import_matches' group.id tournament.id %}">
+                        {% csrf_token %}
+                        {{ form.competition|as_crispy_field }}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'tournaments:match_list' group.id tournament.id %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-x-lg"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Show matches
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -141,6 +141,14 @@ class TournamentParticipation(models.Model):
         return self.role in ["admin", "moderator"]
 
 
+TBD_TEAM = "TBD"
+
+
+def is_tbd_team(name):
+    """True if a team name is the placeholder for a team that is not decided yet."""
+    return name is not None and name.strip().upper() == TBD_TEAM
+
+
 class Match(models.Model):
     """A single match within a tournament that users can place predictions on."""
 
@@ -158,9 +166,18 @@ class Match(models.Model):
     kickoff = models.DateTimeField()
     home_score = models.PositiveSmallIntegerField(null=True, blank=True)
     away_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    home_penalties = models.PositiveSmallIntegerField(null=True, blank=True)
+    away_penalties = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default="scheduled"
     )
+    external_id = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Match id at the import provider"
+    )
+    stage = models.CharField(
+        max_length=50, null=True, blank=True, help_text="Provider stage, e.g. QUARTER_FINALS"
+    )
+    matchday = models.PositiveSmallIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -168,6 +185,7 @@ class Match(models.Model):
         ordering = ["kickoff"]
         verbose_name = "Match"
         verbose_name_plural = "Matches"
+        unique_together = (("tournament", "external_id"),)
 
     def __str__(self):
         return f"{self.home_team} vs {self.away_team} ({self.tournament.name})"
@@ -183,10 +201,28 @@ class Match(models.Model):
             raise ValidationError(
                 "Only finished matches can have scores set."
             )
+        if (self.home_penalties is None) != (self.away_penalties is None):
+            raise ValidationError(
+                "Penalty shootout scores must have both home and away values."
+            )
+        if self.status != "finished" and (
+            self.home_penalties is not None or self.away_penalties is not None
+        ):
+            raise ValidationError(
+                "Only finished matches can have penalty shootout scores."
+            )
+
+    def has_tbd_teams(self):
+        """True if at least one team is not decided yet."""
+        return is_tbd_team(self.home_team) or is_tbd_team(self.away_team)
 
     def is_predictable(self):
         """Check if users can still place predictions on this match."""
-        return self.status == "scheduled" and self.kickoff > timezone.now()
+        return (
+            self.status == "scheduled"
+            and self.kickoff > timezone.now()
+            and not self.has_tbd_teams()
+        )
 
     def get_outcome(self):
         """Return "home", "draw" or "away" for finished matches, else None."""
@@ -232,3 +268,33 @@ class Prediction(models.Model):
         if self.predicted_home_score < self.predicted_away_score:
             return "away"
         return "draw"
+
+
+class TournamentSource(models.Model):
+    """The external competition season a tournament imports its matches from."""
+
+    PROVIDER_FOOTBALL_DATA = "football_data"
+    PROVIDER_CHOICES = [(PROVIDER_FOOTBALL_DATA, "football-data.org")]
+
+    tournament = models.OneToOneField(
+        Tournament, on_delete=models.CASCADE, related_name="source"
+    )
+    provider = models.CharField(
+        max_length=30, choices=PROVIDER_CHOICES, default="football_data"
+    )
+    competition_id = models.PositiveIntegerField()
+    competition_name = models.CharField(max_length=100)
+    season = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Starting year of the season, e.g. 2026"
+    )
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Tournament Source"
+        verbose_name_plural = "Tournament Sources"
+
+    def __str__(self):
+        return f"{self.competition_name} ({self.provider}) for {self.tournament.name}"

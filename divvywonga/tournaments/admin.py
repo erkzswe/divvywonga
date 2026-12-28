@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import Match, Prediction, Tournament, TournamentParticipation
+from .models import (
+    Match,
+    Prediction,
+    Tournament,
+    TournamentParticipation,
+    TournamentSource,
+)
 
 
 @admin.register(Tournament)
@@ -47,3 +53,11 @@ class PredictionAdmin(admin.ModelAdmin):
     list_filter = ("points_awarded",)
     search_fields = ("user__username", "match__home_team", "match__away_team")
     raw_id_fields = ("user", "match", "tournament")
+
+
+@admin.register(TournamentSource)
+class TournamentSourceAdmin(admin.ModelAdmin):
+    list_display = ("tournament", "provider", "competition_id", "season", "last_synced_at")
+    list_filter = ("provider",)
+    search_fields = ("tournament__name", "competition_name")
+    raw_id_fields = ("tournament",)

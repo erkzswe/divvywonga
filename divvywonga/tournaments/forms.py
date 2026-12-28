@@ -1,7 +1,29 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from .football_data import competition_label
 from .models import Match, Prediction, Tournament, TournamentParticipation
+
+
+class CompetitionSelectForm(forms.Form):
+    """Form for picking the competition to import matches from."""
+
+    competition = forms.ChoiceField(
+        label="Competition",
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Only competitions available to the configured API key are listed.",
+    )
+
+    def __init__(self, competitions, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.competitions = {str(c["id"]): c for c in competitions}
+        self.fields["competition"].choices = sorted(
+            ((cid, competition_label(c)) for cid, c in self.competitions.items()),
+            key=lambda choice: choice[1].lower(),
+        )
+
+    def selected_competition(self):
+        return self.competitions[self.cleaned_data["competition"]]
 
 
 class TournamentCreateForm(forms.ModelForm):
@@ -183,7 +205,7 @@ class MatchResultForm(forms.ModelForm):
 
     class Meta:
         model = Match
-        fields = ["home_score", "away_score", "status"]
+        fields = ["home_score", "away_score", "status", "home_penalties", "away_penalties"]
         widgets = {
             "home_score": forms.NumberInput(
                 attrs={
@@ -204,29 +226,28 @@ class MatchResultForm(forms.ModelForm):
                     "class": "form-select",
                 }
             ),
+            "home_penalties": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "min": 0,
+                    "placeholder": "Home pens",
+                }
+            ),
+            "away_penalties": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "min": 0,
+                    "placeholder": "Away pens",
+                }
+            ),
         }
         help_texts = {
             "home_score": "Final home score (required for finished matches).",
             "away_score": "Final away score (required for finished matches).",
             "status": "Select the current status of the match.",
+            "home_penalties": "Shootout score (optional, finished matches only).",
+            "away_penalties": "Shootout score (optional, finished matches only).",
         }
-
-    def clean(self):
-        cleaned_data = super().clean()
-        home_score = cleaned_data.get("home_score")
-        away_score = cleaned_data.get("away_score")
-        status = cleaned_data.get("status")
-
-        if status == "finished" and (home_score is None or away_score is None):
-            raise ValidationError(
-                "Both scores are required for a finished match."
-            )
-        if status != "finished" and (
-            home_score is not None or away_score is not None
-        ):
-            raise ValidationError("Scores can only be set for finished matches.")
-
-        return cleaned_data
 
 
 class PredictionForm(forms.ModelForm):

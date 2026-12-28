@@ -1,0 +1,60 @@
+{
+  "count": 3,
+  "filters": {},
+  "competitions": [
+    {
+      "area": {"id": 2077, "name": "Europe", "code": "EUR", "flag": null},
+      "id": 2001,
+      "name": "UEFA Champions League",
+      "code": "CL",
+      "type": "CUP",
+      "emblem": null,
+      "plan": "TIER_ONE",
+      "currentSeason": {
+        "id": 2025,
+        "startDate": "2025-09-16",
+        "endDate": "2026-05-30",
+        "currentMatchday": null,
+        "winner": null
+      },
+      "numberOfAvailableSeasons": 5,
+      "lastUpdated": "2026-12-01T00:00:00Z"
+    },
+    {
+      "area": {"id": 2114, "name": "World", "code": "WOR", "flag": null},
+      "id": 2000,
+      "name": "FIFA World Cup",
+      "code": "WC",
+      "type": "CUP",
+      "emblem": null,
+      "plan": "TIER_ONE",
+      "currentSeason": {
+        "id": 2022,
+        "startDate": "2022-11-20",
+        "endDate": "2022-12-18",
+        "currentMatchday": null,
+        "winner": {"id": 762, "name": "Argentina", "shortName": "Argentina", "tla": "ARG", "crest": null}
+      },
+      "numberOfAvailableSeasons": 3,
+      "lastUpdated": "2026-12-01T00:00:00Z"
+    },
+    {
+      "area": {"id": 2072, "name": "England", "code": "ENG", "flag": null},
+      "id": 2021,
+      "name": "Premier League",
+      "code": "PL",
+      "type": "LEAGUE",
+      "emblem": null,
+      "plan": "TIER_ONE",
+      "currentSeason": {
+        "id": 2026,
+        "startDate": "2026-08-15",
+        "endDate": "2027-05-30",
+        "currentMatchday": 17,
+        "winner": null
+      },
+      "numberOfAvailableSeasons": 2,
+      "lastUpdated": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

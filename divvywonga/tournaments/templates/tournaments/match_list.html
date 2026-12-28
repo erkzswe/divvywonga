@@ -21,13 +21,31 @@
             </h1>
             <p class="text-muted mb-0">
                 {{ tournament.name }} &middot; {{ total_matches }} match{{ total_matches|pluralize }}
+                {% if source %}
+                <br>
+                <i class="bi bi-cloud-download me-1"></i>Imported from {{ source.competition_name }}{% if source.last_synced_at %} &middot; last synced {{ source.last_synced_at|date:"F d, Y H:i" }}{% endif %}
+                {% endif %}
             </p>
         </div>
-        {% if is_moderator %}
-        <a href="{% url 'tournaments:create_match' group.id tournament.id %}" class="btn btn-primary">
-            <i class="bi bi-plus-lg me-1"></i>Add Match
-        </a>
-        {% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            {% if can_sync %}
+            <form method="post" action="{% url 'tournaments:sync_matches' group.id tournament.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-repeat me-1"></i>Sync
+                </button>
+            </form>
+            {% elif can_import %}
+            <a href="{% url 'tournaments:import_matches' group.id tournament.id %}" class="btn btn-outline-primary">
+                <i class="bi bi-cloud-download me-1"></i>Import from football-data.org
+            </a>
+            {% endif %}
+            {% if is_moderator %}
+            <a href="{% url 'tournaments:create_match' group.id tournament.id %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Add Match
+            </a>
+            {% endif %}
+        </div>
     </div>
 
     <!-- Upcoming -->
@@ -52,6 +70,7 @@
                         <tr>
                             <td>
                                 <strong>{{ match.home_team }}</strong> vs <strong>{{ match.away_team }}</strong>
+                                {% if match.stage_label %}<div class="small text-muted">{{ match.stage_label }}</div>{% endif %}
                                 {% if match.user_prediction %}
                                 <div class="small text-muted mt-1">
                                     Your pick: {{ match.user_prediction.predicted_home_score }}&ndash;{{ match.user_prediction.predicted_away_score }}
@@ -69,6 +88,8 @@
                                 <a href="{% url 'tournaments:predict' group.id tournament.id match.id %}" class="btn btn-sm btn-outline-success">
                                     <i class="bi bi-cash-coin me-1"></i>Predict
                                 </a>
+                                {% elif match.has_tbd_teams %}
+                                <span class="text-muted small">Teams not decided yet</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -92,6 +113,14 @@
                                             <option value="{{ value }}" {% if match.status == value %}selected{% endif %}>{{ label }}</option>
                                             {% endfor %}
                                         </select>
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="home_penalties-{{ match.id }}">Home pens</label>
+                                        <input type="number" min="0" class="form-control" id="home_penalties-{{ match.id }}" name="home_penalties" value="{{ match.home_penalties|default_if_none:'' }}">
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="away_penalties-{{ match.id }}">Away pens</label>
+                                        <input type="number" min="0" class="form-control" id="away_penalties-{{ match.id }}" name="away_penalties" value="{{ match.away_penalties|default_if_none:'' }}">
                                     </div>
                                     <div class="col-auto">
                                         <button type="submit" class="btn btn-primary">
@@ -136,9 +165,12 @@
                     <tbody>
                         {% for match in finished %}
                         <tr>
-                            <td><strong>{{ match.home_team }}</strong> vs <strong>{{ match.away_team }}</strong></td>
+                            <td>
+                                <strong>{{ match.home_team }}</strong> vs <strong>{{ match.away_team }}</strong>
+                                {% if match.stage_label %}<div class="small text-muted">{{ match.stage_label }}</div>{% endif %}
+                            </td>
                             <td>{{ match.kickoff|date:"F d, Y H:i" }}</td>
-                            <td><span class="badge bg-dark">{{ match.home_score }}&ndash;{{ match.away_score }}</span></td>
+                            <td><span class="badge bg-dark">{{ match.home_score }}&ndash;{{ match.away_score }}{% if match.home_penalties is not None %} ({{ match.home_penalties }}&ndash;{{ match.away_penalties }} pens){% endif %}</span></td>
                             <td><span class="badge bg-success">{{ match.get_status_display }}</span></td>
                             <td class="text-end">
                                 {% if is_moderator %}
@@ -168,6 +200,14 @@
                                             <option value="{{ value }}" {% if match.status == value %}selected{% endif %}>{{ label }}</option>
                                             {% endfor %}
                                         </select>
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="home_penalties-{{ match.id }}">Home pens</label>
+                                        <input type="number" min="0" class="form-control" id="home_penalties-{{ match.id }}" name="home_penalties" value="{{ match.home_penalties|default_if_none:'' }}">
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="away_penalties-{{ match.id }}">Away pens</label>
+                                        <input type="number" min="0" class="form-control" id="away_penalties-{{ match.id }}" name="away_penalties" value="{{ match.away_penalties|default_if_none:'' }}">
                                     </div>
                                     <div class="col-auto">
                                         <button type="submit" class="btn btn-primary">
@@ -206,7 +246,10 @@
                     <tbody>
                         {% for match in cancelled %}
                         <tr>
-                            <td><strong>{{ match.home_team }}</strong> vs <strong>{{ match.away_team }}</strong></td>
+                            <td>
+                                <strong>{{ match.home_team }}</strong> vs <strong>{{ match.away_team }}</strong>
+                                {% if match.stage_label %}<div class="small text-muted">{{ match.stage_label }}</div>{% endif %}
+                            </td>
                             <td>{{ match.kickoff|date:"F d, Y H:i" }}</td>
                             <td><span class="badge bg-secondary text-muted">{{ match.get_status_display }}</span></td>
                             <td class="text-end">
@@ -237,6 +280,14 @@
                                             <option value="{{ value }}" {% if match.status == value %}selected{% endif %}>{{ label }}</option>
                                             {% endfor %}
                                         </select>
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="home_penalties-{{ match.id }}">Home pens</label>
+                                        <input type="number" min="0" class="form-control" id="home_penalties-{{ match.id }}" name="home_penalties" value="{{ match.home_penalties|default_if_none:'' }}">
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label mb-1" for="away_penalties-{{ match.id }}">Away pens</label>
+                                        <input type="number" min="0" class="form-control" id="away_penalties-{{ match.id }}" name="away_penalties" value="{{ match.away_penalties|default_if_none:'' }}">
                                     </div>
                                     <div class="col-auto">
                                         <button type="submit" class="btn btn-primary">

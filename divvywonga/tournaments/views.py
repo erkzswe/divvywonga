@@ -8,6 +8,7 @@ from django.views import View
 
 from users.models import Group, Membership
 
+from . import football_data
 from .forms import (
     MatchCreateForm,
     MatchResultForm,
@@ -15,7 +16,7 @@ from .forms import (
     TournamentCreateForm,
     TournamentInviteForm,
 )
-from .models import Match, Prediction, Tournament, TournamentParticipation
+from .models import Match, Prediction, Tournament, TournamentParticipation, TournamentSource
 from .services import settle_match
 
 logger = logging.getLogger(__name__)
@@ -398,8 +399,16 @@ class MatchListView(LoginRequiredMixin, View):
         user_prediction_map = {p.match_id: p for p in user_predictions}
         for match in matches:
             match.user_prediction = user_prediction_map.get(match.id)
+            match.stage_label = football_data.round_label(match.stage, match.matchday)
 
         is_moderator = _user_is_tournament_moderator(request.user, group, tournament)
+        source = TournamentSource.objects.filter(tournament=tournament).first()
+        can_import = (
+            is_moderator
+            and source is None
+            and tournament.sport_type == "football"
+            and football_data.is_configured()
+        )
 
         context = {
             "group": group,
@@ -411,6 +420,11 @@ class MatchListView(LoginRequiredMixin, View):
             "user_prediction_map": user_prediction_map,
             "is_moderator": is_moderator,
             "total_matches": len(matches),
+            "source": source,
+            "can_import": can_import,
+            "can_sync": is_moderator
+            and source is not None
+            and football_data.is_configured(),
         }
 
         return render(request, "tournaments/match_list.html", context)
@@ -550,6 +564,14 @@ class PredictView(LoginRequiredMixin, View):
             messages.error(request, "Join the tournament to place predictions.")
             return None, None, None, redirect(
                 "tournaments:tournament_detail",
+                group_id=group.id,
+                tournament_id=tournament.id,
+            )
+
+        if match.has_tbd_teams():
+            messages.warning(request, "Teams for this match are not decided yet.")
+            return None, None, None, redirect(
+                "tournaments:match_list",
                 group_id=group.id,
                 tournament_id=tournament.id,
             )

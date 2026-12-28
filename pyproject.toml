@@ -10,6 +10,7 @@ dependencies = [
     "django-crispy-forms>=2.4",
     "django-tinymce>=4.1.0",
     "gunicorn>=23.0.0",
+    "httpx>=0.29.0",
     "pytest>=8.4.1",
     "pytest-cov>=6.0.0",
     "pytest-django>=4.9.0",

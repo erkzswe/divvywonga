@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-zx4%^b=n^12qsicw*cku_x^ps4g$dubp^knv842a!3#9pp922v"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() in ("1", "true", "yes")
 
 ALLOWED_HOSTS = []
 
@@ -134,3 +134,7 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 LOGIN_REDIRECT_URL = "index"
 LOGIN_URL = "login"
+
+# football-data.org API key (https://www.football-data.org/). When empty the
+# import feature is hidden and its views refuse to run.
+FOOTBALL_DATA_API_KEY = os.environ.get("FOOTBALL_DATA_API_KEY", "")
