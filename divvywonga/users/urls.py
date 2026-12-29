@@ -15,18 +15,18 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
+
 from users.views import (
-    RegisterView,
     CreateGroupView,
+    DeleteGroupView,
     GroupDetailView,
     GroupListView,
-    DeleteGroupView,
-    LeaveGroupView,
     InviteToGroupView,
+    LeaveGroupView,
+    RegisterView,
 )
-from django.contrib.auth.views import LoginView, LogoutView
-
 
 urlpatterns = [
     # Authentication URLs

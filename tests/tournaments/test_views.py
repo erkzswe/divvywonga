@@ -1,10 +1,12 @@
-from django.test import TestCase, Client
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from unittest.mock import patch
-from users.models import Group, Membership
+
 from tournaments.models import Tournament, TournamentParticipation
+from users.models import Group, Membership
 
 
 class TournamentViewTests(TestCase):

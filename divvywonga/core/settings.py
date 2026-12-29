@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,12 +23,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-zx4%^b=n^12qsicw*cku_x^ps4g$dubp^knv842a!3#9pp922v"
+SECRET_KEY = (
+    os.environ.get("SECRET_KEY", "").strip()
+    or "django-insecure-zx4%^b=n^12qsicw*cku_x^ps4g$dubp^knv842a!3#9pp922v"
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() in ("1", "true", "yes")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -82,7 +91,7 @@ WSGI_APPLICATION = "divvywonga.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DATABASE_PATH", "/app/data/db.sqlite3"),
+        "NAME": os.environ.get("DATABASE_PATH", "").strip() or "/app/data/db.sqlite3",
     }
 }
 
@@ -134,3 +143,26 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 LOGIN_REDIRECT_URL = "index"
 LOGIN_URL = "login"
+
+def _env_number(name, default, cast):
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return cast(raw)
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} must be a number, got {raw!r}.") from exc
+
+
+# football-data.org API key (https://www.football-data.org/). When empty the
+# import feature is hidden and its views refuse to run.
+FOOTBALL_DATA_API_KEY = os.environ.get("FOOTBALL_DATA_API_KEY", "")
+FOOTBALL_DATA_BASE_URL = (
+    os.environ.get("FOOTBALL_DATA_BASE_URL", "").strip()
+    or "https://api.football-data.org/v4"
+)
+FOOTBALL_DATA_TIMEOUT = _env_number("FOOTBALL_DATA_TIMEOUT", 10.0, float)
+FOOTBALL_DATA_MATCHES_LIMIT = _env_number("FOOTBALL_DATA_MATCHES_LIMIT", 500, int)
+FOOTBALL_DATA_COMPETITIONS_CACHE_TTL = _env_number(
+    "FOOTBALL_DATA_COMPETITIONS_CACHE_TTL", 24 * 60 * 60, int
+)

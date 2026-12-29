@@ -10,8 +10,15 @@ dependencies = [
     "django-crispy-forms>=2.4",
     "django-tinymce>=4.1.0",
     "gunicorn>=23.0.0",
+    "httpx>=0.29.0",
     "pytest>=8.4.1",
     "pytest-cov>=6.0.0",
     "pytest-django>=4.9.0",
     "ruff>=0.12.8",
 ]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "users", "tournaments", "tests"]
